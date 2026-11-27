@@ -11,13 +11,112 @@
   <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/js/bootstrap.bundle.min.js"
     integrity="sha384-1a/pXj49ZQ1aHEmrJ+gMw1otqoVsYwlEnlD8mIfY2TV03r20Y0CN7uqx1tQogjPL"
     crossorigin="anonymous"></script>
+  <script href="./js/session.js" method="module"></script>
 </head>
 
 <body>
   <div class="container-fluid text-center">
     <div class="row min-vh-100 flex-column">
-      <header id="top" class="col-12 border border-primary">
-        <p>header</p>
+      <header id="top" class="col-12 border border-primary navbar sm:navbar-expand">
+        <div class="container-fluid">
+          <a class="navbar-brand" href="#">Taskarp</a>
+          <button class="btn-icon navbar-toggler" type="button" data-bs-toggle="drawer" data-bs-target="#navbarNav"
+            aria-controls="navbarNav" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon" aria-hidden="true"></span>
+          </button>
+          <dialog class="drawer drawer-end" id="navbarNav" aria-labelledby="navbarNavLabel">
+            <div class="drawer-header">
+              <h5 class="drawer-title" id="navbarNavLabel">Menu</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Close"></button>
+            </div>
+            <div class="drawer-body justify-content-between">
+              <ul class="navbar-nav">
+                <li class="nav-item">
+                  <a class="nav-link active" aria-current="page" href="#">Inicio</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="#">Proyectos</a>
+                </li>
+              </ul>
+              <div>
+                <button id="account" class="logged btn btn-secondary btn-icon">
+                  <svg class="bi" height="16" width="16">
+                    <use href="./images/bell.svg"></use>
+                  </svg>
+                </button>
+                <button id="account" class="btn btn-secondary btn-icon" data-bs-toggle="dialog"
+                  data-bs-target="#exampleDialog">
+                  <svg class="bi" height="16" width="16">
+                    <use href="./images/person.svg"></use>
+                  </svg>
+                </button>
+              </div>
+              <dialog class="unlogged dialog">
+                <div class="dialog-header">
+
+                  <h1 class="dialog-title">Crea tu cuenta o inicia sesión</h1>
+
+                  <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Close"></button>
+                </div>
+
+                <form id="user-form" class="vstack gap-3" action="./api/login.php" method="post" data-bs-field-validate
+                  novalidate>
+                  <div class="dialog-body">
+                    <div class="form-field">
+                      <label class="form-label" for="username">Usuario</label>
+                      <input class="form-control" id="username" name="username" type="text" />
+                    </div>
+
+                    <div class="form-field">
+                      <label class="form-label" for="password">Contraseña</label>
+                      <input class="form-control" id="password" name="password" type="password" />
+                    </div>
+                    <div id="auth-message" class="hidden alert theme-danger" role="alert"></div>
+                  </div>
+
+                  <div class="dialog-footer">
+                    <button class="btn-solid theme-primary" type="submit" formaction="./api/signup.php">Crear
+                      cuenta</button>
+                    <button class="btn-outline theme-secondary" type="submit">Entrar</button>
+                  </div>
+                </form>
+              </dialog>
+              <dialog class="logged dialog">
+                <div class="dialog-header">
+
+                  <h1 class="dialog-title">Crea tu cuenta o inicia sesión</h1>
+
+                  <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Close"></button>
+                </div>
+
+                <form id="user-form" class="vstack gap-3" action="./api/login.php" method="post" data-bs-field-validate
+                  novalidate>
+                  <div class="dialog-body">
+                    <div class="form-field">
+                      <label class="form-label" for="username">Usuario</label>
+                      <input class="form-control" id="username" name="username" type="text" />
+                    </div>
+
+                    <div class="form-field">
+                      <label class="form-label" for="password">Contraseña</label>
+                      <input class="form-control" id="password" name="password" type="password" />
+                    </div>
+                    <div id="auth-message" class="hidden alert theme-danger" role="alert"></div>
+                  </div>
+
+                  <div class="dialog-footer">
+                    <button class="btn-solid theme-primary" type="submit" formaction="/api/edit.php">
+                      Save changes
+                    </button>
+                    <button id="logout" class="btn-outline theme-danger" type="button" formaction="./api/login.php">
+                      Entrar
+                    </button>
+                  </div>
+                </form>
+              </dialog>
+            </div>
+          </dialog>
+        </div>
       </header>
       <main id="right" class="col-12 border border-primary flex-grow-1">
         <p>main</p>
