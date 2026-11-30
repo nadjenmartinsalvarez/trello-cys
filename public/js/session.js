@@ -1,4 +1,11 @@
-import { select, selectAll, create } from "./reusable";
+import { select, selectAll } from "./reusable.js";
+
+function setAccountName(username) {
+  const accountName = select("#account-name");
+  if (accountName) {
+    accountName.textContent = username || "Cuenta";
+  }
+}
 
 class SessionManager {
   constructor(form, loggedViews, unloggedViews, message, logoutButton) {
@@ -11,21 +18,21 @@ class SessionManager {
       this.handleSubmit(event);
     });
 
-    logoutButton.addEventListener("click", () => {
+    logoutButton?.addEventListener("click", () => {
       this.handleLogout();
     });
 
     this.checkSession();
   }
 
-  setLoggedViewsInvisible(loggedSelection) {
-    this.loggedViews.forEach((loggedInstance) => {
-      loggedInstance.classList.toggle("hidden", loggedSelection);
+  updateViews(isLoggedIn) {
+    this.loggedViews.forEach((el) => {
+      el.classList.toggle("d-none", !isLoggedIn);
     });
-  };
 
-  setUnloggedViewsVisible(classSelect) {
-    this.unloggedViews.forEach()
+    this.unloggedViews.forEach((el) => {
+      el.classList.toggle("d-none", isLoggedIn);
+    });
   }
 
   async handleSubmit(event) {
@@ -45,17 +52,24 @@ class SessionManager {
 
       if (!response.ok) {
         this.message.textContent = result.message ?? "No se pudo completar la solicitud";
-        this.message.classList.toggle("hidden");
+        this.message.classList.remove("d-none");
         return;
       }
 
       if (endpoint.endsWith("/login.php")) {
-        this.guestView.hidden = true;
-        this.setLoggedViewsVisible(true);
+        this.updateViews(true);
+        setAccountName(result.username);
         this.message.textContent = "";
+        this.message.classList.add("d-none");
+        select("#auth-dialog")?.close();
+      } else if (endpoint.endsWith("/signup.php")) {
+        this.message.textContent = result.message ?? "Cuenta creada. Ya puedes entrar.";
+        this.message.classList.remove("d-none");
       }
-    } catch {
+    } catch (error) {
+      console.error(error);
       this.message.textContent = "No se pudo contactar con el servidor";
+      this.message.classList.remove("d-none");
     }
   }
 
@@ -71,26 +85,25 @@ class SessionManager {
         return;
       }
 
-      this.setLoggedViewsVisible(false);
-      this.setAdminViewsVisible(false);
-      select("#purchaseHistory")?.classList.add("hidden");
-      if (select("#historyButton")) {
-        select("#historyButton").textContent = "Ver historial de compras";
-      }
-    } catch {
+      this.updateViews(false);
+      setAccountName(null);
+      select("#account-dialog")?.close();
+    } catch (error) {
+      console.error(error);
       this.message.textContent = "No se pudo contactar con el servidor";
     }
   }
 
   async checkSession() {
-    const response = await fetch("../api/session");
-    const result = await response.json();
+    try {
+      const response = await fetch("./api/session.php");
+      const result = await response.json();
 
-    this.setLoggedViewsVisible(result.authenticated);
-    this.setAdminViewsVisible(result.admin === true);
-    setAccountName(result.username);
-    if (result.authenticated) {
-      await refreshCart();
+      this.updateViews(Boolean(result.authenticated));
+      setAccountName(result.username);
+    } catch (error) {
+      console.error("Error comprobando sesión:", error);
+      this.updateViews(false);
     }
   }
 }
@@ -99,8 +112,8 @@ const loginForm = select("#user-form");
 if (loginForm) {
   new SessionManager(
     loginForm,
-    select("#not-logged"),
     selectAll(".logged"),
+    selectAll(".unlogged"),
     select("#auth-message"),
     select("#logout")
   );

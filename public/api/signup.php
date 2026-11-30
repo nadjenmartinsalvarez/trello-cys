@@ -1,50 +1,37 @@
 <?php
 
 require_once __DIR__ . '/../../vendor/autoload.php';
-header("Content-Type: application/json; charset=utf-8");
 
-$username = trim($_POST["username"] ?? "");
-$password = $_POST["password"] ?? "";
+use App\AuthService;
+use App\Http;
 
-if ($username === "" || $password === "") {
-  http_response_code(400);
-  echo json_encode([
-    "success" => false,
-    "message" => "Completa todos los campos"
-  ]);
-  exit;
+if ($_SERVER["REQUEST_METHOD"] !== "POST") {
+  Http::json(["success" => false, "message" => "Método no permitido"], 405);
 }
 
 try {
-  $client = new MongoDB\Client(getenv("MONGODB_URI"));
-  $collection = $client->selectCollection(
-    getenv("MONGODB_DATABASE"),
-    "users"
+  $auth = new AuthService();
+  $auth->signup(
+    $_POST["username"] ?? "",
+    $_POST["password"] ?? ""
   );
 
-  if ($collection->findOne(["username" => $username])) {
-    http_response_code(409);
-    echo json_encode([
-      "success" => false,
-      "message" => "Nombre de usuario en uso"
-    ]);
-    exit;
-  }
+  Http::json([
+    "success" => true,
+    "message" => "Cuenta creada correctamente"
+  ], 201);
 
-  $collection->insertOne([
-    "username" => $username,
-    "password" => password_hash($password, PASSWORD_DEFAULT),
-    "admin" => false
-  ]);
-  http_response_code(201);
-  echo json_encode(["success" => true]);
+} catch (\RuntimeException $e) {
+  Http::json([
+    "success" => false,
+    "message" => $e->getMessage()
+  ], $e->getCode() ?: 400);
+
 } catch (\Throwable $e) {
   error_log($e->getMessage());
 
-  http_response_code(500);
-  echo json_encode([
+  Http::json([
     "success" => false,
     "message" => "Ocurrió un error interno"
-  ]);
-  exit;
+  ], 500);
 }

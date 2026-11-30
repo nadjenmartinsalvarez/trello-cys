@@ -1,9 +1,15 @@
 <?php
 
-session_start();
+require_once __DIR__ . '/../../vendor/autoload.php';
 
-$_SESSION = [];
-session_destroy();
+use App\AuthService;
+use App\Http;
 
-header("Content-Type: application/json; charset=utf-8");
-echo json_encode(["success" => true]);
+if ($_SERVER["REQUEST_METHOD"] !== "POST") {
+  Http::json(["success" => false, "message" => "Método no permitido"], 405);
+}
+
+$auth = new AuthService();
+$auth->logout();
+
+Http::json(["success" => true]);

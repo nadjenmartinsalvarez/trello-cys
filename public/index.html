@@ -1,131 +1,159 @@
 <!DOCTYPE html>
-<html lang='es'>
+<html lang="es">
 
 <head>
-  <meta charset='utf-8'>
-  <meta name='viewport' content='width=device-width, initial-scale=1'>
-  <title>Tareas</title>
-  <link rel='stylesheet' href='./css/styles.css'>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/css/bootstrap.min.css" rel="stylesheet"
-    integrity="sha384-B/GM4XqrwHnWXNOWMbloTmrYXZg10cakYGmpfsR/bbzQ6JAJI4ihuyADKLnBgrCe" crossorigin="anonymous">
-  <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/js/bootstrap.bundle.min.js"
-    integrity="sha384-1a/pXj49ZQ1aHEmrJ+gMw1otqoVsYwlEnlD8mIfY2TV03r20Y0CN7uqx1tQogjPL"
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tareas — Taskarp</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+  <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+"
     crossorigin="anonymous"></script>
-  <script href="./js/session.js" method="module"></script>
+  <script src="http://SortableJS.github.io/Sortable/Sortable.js"></script>
+
+  <script src="./js/session.js" type="module"></script>
+  <script src="./js/taskSorting.js" type="module"></script>
 </head>
 
-<body>
-  <div class="container-fluid text-center">
-    <div class="row min-vh-100 flex-column">
-      <header id="top" class="col-12 border border-primary navbar sm:navbar-expand">
-        <div class="container-fluid">
-          <a class="navbar-brand" href="#">Taskarp</a>
-          <button class="btn-icon navbar-toggler" type="button" data-bs-toggle="drawer" data-bs-target="#navbarNav"
-            aria-controls="navbarNav" aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon" aria-hidden="true"></span>
-          </button>
-          <dialog class="drawer drawer-end" id="navbarNav" aria-labelledby="navbarNavLabel">
-            <div class="drawer-header">
-              <h5 class="drawer-title" id="navbarNavLabel">Menu</h5>
-              <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Close"></button>
-            </div>
-            <div class="drawer-body justify-content-between">
-              <ul class="navbar-nav">
-                <li class="nav-item">
-                  <a class="nav-link active" aria-current="page" href="#">Inicio</a>
-                </li>
-                <li class="nav-item">
-                  <a class="nav-link" href="#">Proyectos</a>
-                </li>
-              </ul>
-              <div>
-                <button id="account" class="logged btn btn-secondary btn-icon">
-                  <svg class="bi" height="16" width="16">
-                    <use href="./images/bell.svg"></use>
-                  </svg>
-                </button>
-                <button id="account" class="btn btn-secondary btn-icon" data-bs-toggle="dialog"
-                  data-bs-target="#exampleDialog">
-                  <svg class="bi" height="16" width="16">
-                    <use href="./images/person.svg"></use>
-                  </svg>
-                </button>
-              </div>
-              <dialog class="unlogged dialog">
-                <div class="dialog-header">
+<body class="d-flex flex-column min-vh-100">
 
-                  <h1 class="dialog-title">Crea tu cuenta o inicia sesión</h1>
+  <header class="navbar sm:navbar-expand border-bottom">
+    <div class="container-fluid">
+      <a class="navbar-brand fw-semibold" href="#">Taskarp</a>
 
-                  <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Close"></button>
-                </div>
+      <button class="btn-icon navbar-toggler" type="button" data-bs-toggle="drawer" data-bs-target="#navbarNav"
+        aria-controls="navbarNav" aria-label="Abrir menú de navegación">
+        <span class="navbar-toggler-icon"></span>
+      </button>
 
-                <form id="user-form" class="vstack gap-3" action="./api/login.php" method="post" data-bs-field-validate
-                  novalidate>
-                  <div class="dialog-body">
-                    <div class="form-field">
-                      <label class="form-label" for="username">Usuario</label>
-                      <input class="form-control" id="username" name="username" type="text" />
-                    </div>
-
-                    <div class="form-field">
-                      <label class="form-label" for="password">Contraseña</label>
-                      <input class="form-control" id="password" name="password" type="password" />
-                    </div>
-                    <div id="auth-message" class="hidden alert theme-danger" role="alert"></div>
-                  </div>
-
-                  <div class="dialog-footer">
-                    <button class="btn-solid theme-primary" type="submit" formaction="./api/signup.php">Crear
-                      cuenta</button>
-                    <button class="btn-outline theme-secondary" type="submit">Entrar</button>
-                  </div>
-                </form>
-              </dialog>
-              <dialog class="logged dialog">
-                <div class="dialog-header">
-
-                  <h1 class="dialog-title">Crea tu cuenta o inicia sesión</h1>
-
-                  <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Close"></button>
-                </div>
-
-                <form id="user-form" class="vstack gap-3" action="./api/login.php" method="post" data-bs-field-validate
-                  novalidate>
-                  <div class="dialog-body">
-                    <div class="form-field">
-                      <label class="form-label" for="username">Usuario</label>
-                      <input class="form-control" id="username" name="username" type="text" />
-                    </div>
-
-                    <div class="form-field">
-                      <label class="form-label" for="password">Contraseña</label>
-                      <input class="form-control" id="password" name="password" type="password" />
-                    </div>
-                    <div id="auth-message" class="hidden alert theme-danger" role="alert"></div>
-                  </div>
-
-                  <div class="dialog-footer">
-                    <button class="btn-solid theme-primary" type="submit" formaction="/api/edit.php">
-                      Save changes
-                    </button>
-                    <button id="logout" class="btn-outline theme-danger" type="button" formaction="./api/login.php">
-                      Entrar
-                    </button>
-                  </div>
-                </form>
-              </dialog>
-            </div>
-          </dialog>
+      <dialog class="drawer drawer-end" id="navbarNav" aria-labelledby="navbarNavLabel">
+        <div class="drawer-header">
+          <h5 class="drawer-title" id="navbarNavLabel">Menú</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
         </div>
-      </header>
-      <main id="right" class="col-12 border border-primary flex-grow-1">
-        <p>main</p>
-      </main>
-      <footer id="bottom" class="col-12 border border-primary">
-        <p>footer</p>
-      </footer>
+
+        <div class="drawer-body justify-content-between">
+          <ul class="navbar-nav">
+            <li class="logged nav-item">
+              <a class="nav-link active" aria-current="page" href="index.html">Inicio</a>
+            </li>
+            <li class="logged nav-item">
+              <a class="nav-link" href="projects.html">Proyectos</a>
+            </li>
+          </ul>
+
+          <div class="d-flex align-items-center gap-2">
+            <button type="button" class="logged d-none btn btn-secondary btn-icon" aria-label="Notificaciones">
+              <svg class="bi" height="16" width="16">
+                <use href="./images/bell.svg"></use>
+              </svg>
+            </button>
+
+            <button type="button" class="unlogged btn btn-secondary btn-icon" data-bs-toggle="dialog"
+              data-bs-target="#auth-dialog" aria-label="Iniciar sesión">
+              <svg class="bi" height="16" width="16">
+                <use href="./images/person.svg"></use>
+              </svg>
+            </button>
+
+            <button type="button" class="logged d-none btn btn-secondary" data-bs-toggle="dialog"
+              data-bs-target="#account-dialog">
+              <svg class="bi" height="16" width="16">
+                <use href="./images/person.svg"></use>
+              </svg>
+              <span id="account-name">Cuenta</span>
+            </button>
+          </div>
+        </div>
+      </dialog>
     </div>
-  </div>
+  </header>
+
+  <main class="unlogged container flex-grow-1 py-4">
+    <h1>Inicia sesión para interactuar</h1>
+  </main>
+  <main class="logged container flex-grow-1 py-4">
+    <div class="row">
+      <ul id="todo-list" class="list-group col-4">
+        <li class="list-group-item">
+          Hola
+        </li>
+        <li class="list-group-item">
+          Hola
+        </li>
+      </ul>
+      <ul id="do-list" class="list-group col-4">
+        <li class="list-group-item">
+          Hola
+        </li>
+        <li class="list-group-item">
+          Hola
+        </li>
+      </ul>
+      <ul id="done-list" class="list-group col-4">
+        <li class="list-group-item">
+          Hola
+        </li>
+        <li class="list-group-item">
+          Hola
+        </li>
+      </ul>
+    </div>
+  </main>
+
+  <footer class="border-top py-3 text-center fg-2 fs-sm">
+    <div class="container">
+      <p class="mb-0">Taskarp &copy; 2026</p>
+    </div>
+  </footer>
+
+  <dialog id="auth-dialog" class="dialog" aria-labelledby="auth-dialog-title">
+    <div class="dialog-header">
+      <h2 class="dialog-title" id="auth-dialog-title">Crea tu cuenta o inicia sesión</h2>
+      <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Cerrar"></button>
+    </div>
+
+    <form id="user-form" action="./api/login.php" method="post" data-bs-field-validate novalidate>
+      <div class="dialog-body vstack gap-3">
+        <div class="form-field">
+          <label class="form-label" for="username">Usuario</label>
+          <input class="form-control" id="username" name="username" type="text" autocomplete="username" required>
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="password">Contraseña</label>
+          <input class="form-control" id="password" name="password" type="password" autocomplete="current-password"
+            required>
+        </div>
+
+        <div id="auth-message" class="d-none alert theme-danger mb-0" role="alert"></div>
+      </div>
+
+      <div class="dialog-footer">
+        <button class="btn-outline theme-secondary" type="submit" formaction="./api/signup.php">Crear cuenta</button>
+        <button class="btn-solid theme-primary" type="submit">Entrar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="account-dialog" class="dialog" aria-labelledby="account-dialog-title">
+    <div class="dialog-header">
+      <h2 class="dialog-title" id="account-dialog-title">Gestionar cuenta</h2>
+      <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Cerrar"></button>
+    </div>
+
+    <div class="dialog-body vstack gap-2">
+      <button id="edit-profile" class="btn-subtle theme-secondary w-100" type="button">
+        Modificar datos de usuario
+      </button>
+      <button id="logout" class="btn-outline theme-danger w-100" type="button">
+        Cerrar sesión
+      </button>
+    </div>
+  </dialog>
+
 </body>
 
 </html>

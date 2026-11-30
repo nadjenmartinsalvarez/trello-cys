@@ -1,4 +1,4 @@
-export { select, selectAll, create }
+export { select, selectAll, create };
 
 function select(selection) {
   return document.querySelector(selection);

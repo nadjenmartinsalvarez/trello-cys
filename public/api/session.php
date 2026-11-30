@@ -1,9 +1,15 @@
 <?php
-session_start();
-header("Content-Type: application/json; charset=utf-8");
 
-echo json_encode([
-  "authenticated" => isset($_SESSION["user_id"]),
-  "admin" => isset($_SESSION["user_id"]) && ($_SESSION["admin"] ?? false) === true,
-  "username" => $_SESSION["username"] ?? ""
+require_once __DIR__ . '/../../vendor/autoload.php';
+
+use App\AuthService;
+use App\Http;
+
+$auth = new AuthService();
+$user = $auth->getSessionUser();
+
+Http::json([
+  "authenticated" => $user !== null,
+  "username" => $user["username"] ?? null,
+  "admin" => $user["admin"] ?? false
 ]);
