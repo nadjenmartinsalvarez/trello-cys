@@ -1,5 +1,8 @@
 import { select } from "./reusable.js";
 
+const response = fetch("");
+const result = response.json();
+
 const todoList = select("#todo-list");
 const doList = select("#do-list");
 const doneList = select("#done-list");

@@ -36,7 +36,7 @@ class AuthService
   {
     $this->startSession();
 
-    if (!isset($_SESSION["user_id"])) {
+    if (!isset($_SESSION["userId"])) {
       return null;
     }
 
@@ -63,7 +63,7 @@ class AuthService
     $this->startSession();
     session_regenerate_id(true);
 
-    $_SESSION["userid"] = (string) $user["_id"];
+    $_SESSION["userId"] = (string) $user["_id"];
     $_SESSION["username"] = (string) $user["username"];
     $_SESSION["admin"] = (bool) ($user["admin"] ?? false);
 
