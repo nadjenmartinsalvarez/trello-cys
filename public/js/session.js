@@ -1,5 +1,18 @@
 import { select, selectAll } from "./reusable.js";
 
+//Otros scripts (proyectos, tareas, notificaciones) se enteran de si hay sesión con onSessionChange
+let sessionCallbacks = [];
+let currentIsLoggedIn = null;
+
+export function onSessionChange(callback) {
+  sessionCallbacks.push(callback);
+
+  //Si ya se comprobó la sesión se avisa al momento
+  if (currentIsLoggedIn !== null) {
+    callback(currentIsLoggedIn);
+  }
+}
+
 function setAccountName(username) {
   const accountName = select("#account-name");
   if (accountName) {
@@ -32,6 +45,11 @@ class SessionManager {
 
     this.unloggedViews.forEach((el) => {
       el.classList.toggle("d-none", isLoggedIn);
+    });
+
+    currentIsLoggedIn = isLoggedIn;
+    sessionCallbacks.forEach((callback) => {
+      callback(isLoggedIn);
     });
   }
 

@@ -11,4 +11,4 @@ class Http
     echo json_encode($data);
     exit;
   }
-}
+}

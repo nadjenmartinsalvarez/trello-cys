@@ -4,23 +4,18 @@ namespace App;
 
 use DateTime;
 use RuntimeException;
-use MongoDB\BSON\ObjectId;
 use MongoDB\BSON\UTCDateTime;
 
 class ProjectService
 {
-  //Conseguir TODOS los proyectos de el usuario con la sesión activa
-  public function getProjects(): void
+  //Conseguir TODOS los proyectos del usuario recibido
+  public function getProjects(string $userId): array
   {
-    if (empty($_SESSION["userId"])) {
-      throw new RuntimeException("No autorizado", 401);
-    }
-
     $projects = Database::getCollection("projects");
 
     $cursor = $projects->find(
       [
-        "members" => new ObjectId($_SESSION["userId"]) //Revisa automáticamente en el array
+        "members" => Database::getObjectId($userId) //Revisa automáticamente en el array
       ],
       [
         "sort" => [
@@ -39,27 +34,57 @@ class ProjectService
       $projectsArray[] = [
         "projectId" => (string) $eachProject["_id"],
         "projectName" => (string) ($eachProject["name"] ?? ""),
+        "projectIsOwner" => (string) $eachProject["ownerId"] === $userId,
         "projectUpdatedAt" => $formattedUpdatedAt
       ];
     }
-    Http::json($projectsArray);
+
+    return $projectsArray;
+  }
+  //Conseguir UN proyecto en específico (solo si el usuario es miembro)
+  public function getProject(string $userId, string $projectId): array
+  {
+    $projects = Database::getCollection("projects");
+
+    $currentProject = $projects->findOne(
+      [
+        "_id" => Database::getObjectId($projectId),
+        "members" => Database::getObjectId($userId)
+      ]
+    );
+
+    if (!$currentProject) {
+      throw new RuntimeException("Proyecto no encontrado o sin acceso", 404);
+    }
+
+    return [
+      "projectId" => (string) $currentProject["_id"],
+      "projectName" => (string) ($currentProject["name"] ?? ""),
+      "projectIsOwner" => (string) $currentProject["ownerId"] === $userId
+    ];
   }
   //Crear un proyecto
-  public function createProject(string $projectname): void
+  public function createProject(string $userId, string $projectname): array
   {
+    $projectname = trim($projectname);
+
     if ($projectname === "") {
       throw new RuntimeException("Completa todos los campos", 400);
     }
 
     $projects = Database::getCollection("projects");
 
-    $projects->insertOne([
-      "projectname" => $projectname,
-      "ownerId" => $_SESSION["userId"],
+    $result = $projects->insertOne([
+      "ownerId" => Database::getObjectId($userId),
+      "name" => $projectname,
       "members" => [
-        $_SESSION["userId"]
+        Database::getObjectId($userId)
       ],
       "updatedAt" => new UTCDateTime()
     ]);
+
+    return [
+      "projectId" => (string) $result->getInsertedId()
+    ];
   }
 }

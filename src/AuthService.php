@@ -41,9 +41,21 @@ class AuthService
     }
 
     return [
+      "userId" => $_SESSION["userId"],
       "username" => $_SESSION["username"],
       "admin" => $_SESSION["admin"] ?? false
     ];
+  }
+  //Igual que getSessionUser pero lanza error si no hay sesión activa
+  public function requireSessionUser(): array
+  {
+    $user = $this->getSessionUser();
+
+    if ($user === null) {
+      throw new RuntimeException("No autorizado", 401);
+    }
+
+    return $user;
   }
   public function login(string $username, string $password): array
   {
