@@ -11,6 +11,10 @@
       integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ"
       crossorigin="anonymous"
     />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css"
+      rel="stylesheet"
+    />
     <script
       type="module"
       src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js"
@@ -20,8 +24,7 @@
     <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.7/Sortable.min.js"></script>
     <script src="./js/session.js" type="module"></script>
     <script src="./js/notifications.js" type="module"></script>
-    <script src="./js/taskSorting.js" type="module"></script>
-    <script src="./js/taskForms.js" type="module"></script>
+    <script src="./js/tasks.js" type="module"></script>
   </head>
 
   <body class="d-flex flex-column min-vh-100">
@@ -34,8 +37,6 @@
           type="button"
           data-bs-toggle="drawer"
           data-bs-target="#navbarNav"
-          aria-controls="navbarNav"
-          aria-label="Abrir menú de navegación"
         >
           <span class="navbar-toggler-icon"></span>
         </button>
@@ -43,7 +44,6 @@
         <dialog
           class="drawer drawer-end"
           id="navbarNav"
-          aria-labelledby="navbarNavLabel"
         >
           <div class="drawer-header">
             <h5 class="drawer-title" id="navbarNavLabel">Menú</h5>
@@ -51,7 +51,6 @@
               type="button"
               class="btn-close"
               data-bs-dismiss="drawer"
-              aria-label="Cerrar"
             ></button>
           </div>
 
@@ -63,7 +62,7 @@
                 >
               </li>
               <li class="logged d-none nav-item">
-                <a class="nav-link active" aria-current="page" href="projects.html">Proyectos</a>
+                <a class="nav-link active" href="projects.html">Proyectos</a>
               </li>
             </ul>
 
@@ -73,11 +72,8 @@
                 class="logged d-none btn btn-secondary"
                 data-bs-toggle="drawer"
                 data-bs-target="#notifications-drawer"
-                aria-label="Notificaciones"
               >
-                <svg class="bi" height="16" width="16">
-                  <use href="./images/bell.svg"></use>
-                </svg>
+                <i class="bi bi-bell"></i>
                 <span id="notifications-count" class="d-none badge theme-danger">0</span>
               </button>
 
@@ -86,11 +82,8 @@
                 class="unlogged btn btn-secondary btn-icon"
                 data-bs-toggle="dialog"
                 data-bs-target="#auth-dialog"
-                aria-label="Iniciar sesión"
               >
-                <svg class="bi" height="16" width="16">
-                  <use href="./images/person.svg"></use>
-                </svg>
+                <i class="bi bi-person"></i>
               </button>
 
               <button
@@ -99,9 +92,7 @@
                 data-bs-toggle="dialog"
                 data-bs-target="#account-dialog"
               >
-                <svg class="bi" height="16" width="16">
-                  <use href="./images/person.svg"></use>
-                </svg>
+                <i class="bi bi-person"></i>
                 <span id="account-name">Cuenta</span>
               </button>
             </div>
@@ -132,34 +123,42 @@
       <div
         id="board-message"
         class="d-none alert theme-danger"
-        role="alert"
       ></div>
 
       <div class="row">
-        <div class="col-12 md:col-4 mb-4">
-          <h2 class="fs-lg">Por hacer</h2>
+        <div class="col-12 md:col-3 mb-4">
+          <h2 class="fs-lg">Idea</h2>
           <ul
-            id="todo-list"
+            id="idea-list"
             class="list-group"
             data-status="0"
             style="min-height: 4rem"
           ></ul>
         </div>
-        <div class="col-12 md:col-4 mb-4">
-          <h2 class="fs-lg">En curso</h2>
+        <div class="col-12 md:col-3 mb-4">
+          <h2 class="fs-lg">Por hacer</h2>
           <ul
-            id="do-list"
+            id="todo-list"
             class="list-group"
             data-status="1"
             style="min-height: 4rem"
           ></ul>
         </div>
-        <div class="col-12 md:col-4 mb-4">
+        <div class="col-12 md:col-3 mb-4">
+          <h2 class="fs-lg">En curso</h2>
+          <ul
+            id="do-list"
+            class="list-group"
+            data-status="2"
+            style="min-height: 4rem"
+          ></ul>
+        </div>
+        <div class="col-12 md:col-3 mb-4">
           <h2 class="fs-lg">Hecho</h2>
           <ul
             id="done-list"
             class="list-group"
-            data-status="2"
+            data-status="3"
             style="min-height: 4rem"
           ></ul>
         </div>
@@ -172,15 +171,9 @@
       </div>
     </footer>
 
-    <div
-      id="toast-container"
-      class="toast-container position-fixed bottom-0 end-0 p-3"
-    ></div>
-
     <dialog
       class="drawer drawer-end"
       id="notifications-drawer"
-      aria-labelledby="notifications-drawer-title"
     >
       <div class="drawer-header">
         <h5 class="drawer-title" id="notifications-drawer-title">Notificaciones</h5>
@@ -188,7 +181,6 @@
           type="button"
           class="btn-close"
           data-bs-dismiss="drawer"
-          aria-label="Cerrar"
         ></button>
       </div>
 
@@ -197,7 +189,7 @@
       </div>
     </dialog>
 
-    <dialog id="auth-dialog" class="dialog" aria-labelledby="auth-dialog-title">
+    <dialog id="auth-dialog" class="dialog">
       <div class="dialog-header">
         <h2 class="dialog-title" id="auth-dialog-title">
           Crea tu cuenta o inicia sesión
@@ -206,7 +198,6 @@
           type="button"
           class="btn-close"
           data-bs-dismiss="dialog"
-          aria-label="Cerrar"
         ></button>
       </div>
 
@@ -245,7 +236,6 @@
           <div
             id="auth-message"
             class="d-none alert theme-danger mb-0"
-            role="alert"
           ></div>
         </div>
 
@@ -265,7 +255,6 @@
     <dialog
       id="account-dialog"
       class="dialog"
-      aria-labelledby="account-dialog-title"
     >
       <div class="dialog-header">
         <h2 class="dialog-title" id="account-dialog-title">Gestionar cuenta</h2>
@@ -273,7 +262,6 @@
           type="button"
           class="btn-close"
           data-bs-dismiss="dialog"
-          aria-label="Cerrar"
         ></button>
       </div>
 
@@ -295,14 +283,13 @@
       </div>
     </dialog>
 
-    <dialog id="new-task-dialog" class="dialog" aria-labelledby="new-task-dialog-title">
+    <dialog id="new-task-dialog" class="dialog">
       <div class="dialog-header">
         <h2 class="dialog-title" id="new-task-dialog-title">Nueva tarea</h2>
         <button
           type="button"
           class="btn-close"
           data-bs-dismiss="dialog"
-          aria-label="Cerrar"
         ></button>
       </div>
 
@@ -323,14 +310,23 @@
             <label class="form-label" for="task-description">Descripción</label>
             <textarea class="form-control" id="task-description" name="description" rows="3"></textarea>
           </div>
-          <div class="form-field">
-            <label class="form-label" for="task-checklist">Checklist (un elemento por línea, opcional)</label>
-            <textarea class="form-control" id="task-checklist" name="checklist" rows="3"></textarea>
+          <div class="vstack gap-2">
+            <span class="form-label">Sub-tareas (opcional)</span>
+            <div id="subtasks-list" class="vstack gap-2"></div>
+            <div>
+              <button
+                type="button"
+                id="add-subtask"
+                class="btn-subtle theme-secondary btn-sm"
+              >
+                <i class="bi bi-plus-lg"></i>
+                Añadir sub-tarea
+              </button>
+            </div>
           </div>
           <div
             id="new-task-message"
             class="d-none alert theme-danger mb-0"
-            role="alert"
           ></div>
         </div>
 
@@ -340,14 +336,13 @@
       </form>
     </dialog>
 
-    <dialog id="share-dialog" class="dialog" aria-labelledby="share-dialog-title">
+    <dialog id="share-dialog" class="dialog">
       <div class="dialog-header">
         <h2 class="dialog-title" id="share-dialog-title">Compartir tarea</h2>
         <button
           type="button"
           class="btn-close"
           data-bs-dismiss="dialog"
-          aria-label="Cerrar"
         ></button>
       </div>
 
@@ -367,7 +362,6 @@
           <div
             id="share-message"
             class="d-none alert theme-danger mb-0"
-            role="alert"
           ></div>
         </div>
 

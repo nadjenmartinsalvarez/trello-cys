@@ -91,8 +91,8 @@ class TaskService
 
     return $tasksArray;
   }
-  //Crear una tarea (solo el propietario), siempre empieza en la lista 0 (todo)
-  public function createTask(string $userId, string $projectId, string $title, string $description, string $checklistText): array
+  //Crear una tarea (solo el propietario), siempre empieza en la lista 0 (idea)
+  public function createTask(string $userId, string $projectId, string $title, string $description, array $checklistTexts): array
   {
     $title = trim($title);
 
@@ -117,15 +117,15 @@ class TaskService
       throw new RuntimeException("Solo el propietario puede crear tareas", 403);
     }
 
-    //Cada línea del textarea es un elemento de la checklist
+    //Cada input de sub-tarea es un elemento de la checklist (los vacíos se ignoran)
     $checklist = [];
 
-    foreach (explode("\n", $checklistText) as $eachLine) {
-      $eachLine = trim($eachLine);
+    foreach ($checklistTexts as $eachText) {
+      $eachText = trim((string) $eachText);
 
-      if ($eachLine !== "") {
+      if ($eachText !== "") {
         $checklist[] = [
-          "text" => $eachLine,
+          "text" => $eachText,
           "done" => false
         ];
       }
@@ -150,7 +150,7 @@ class TaskService
   //Mover una tarea de lista (solo el propietario)
   public function moveTask(string $userId, string $taskId, int $status): void
   {
-    if ($status < 0 || $status > 2) {
+    if ($status < 0 || $status > 3) {
       throw new RuntimeException("Lista no válida", 400);
     }
 
@@ -169,7 +169,7 @@ class TaskService
 
     $this->updateProjectDate($currentProject["_id"]);
   }
-  //Marcar como completada una tarea o un elemento de su checklist (propietario o con la tarea compartida)
+  //Marcar como completada la tarea (solo el propietario) o un elemento de su checklist (propietario o con la tarea compartida)
   public function completeTask(string $userId, string $taskId, ?int $checklistIndex, bool $done): void
   {
     $tasks = Database::getCollection("tasks");
@@ -189,17 +189,22 @@ class TaskService
       throw new RuntimeException("Tarea no encontrada o sin acceso", 404);
     }
 
-    $checklistCount = count((array) ($currentTask["checklist"] ?? []));
+    if ($checklistIndex === null) {
+      //Tarea en general: solo el propietario
+      if (!$isOwner) {
+        throw new RuntimeException("Solo el propietario puede completar la tarea", 403);
+      }
 
-    if ($checklistCount > 0) {
-      //Modo checklist: se marcan los elementos, no la tarea
-      if ($checklistIndex === null || $checklistIndex < 0 || $checklistIndex >= $checklistCount) {
+      $field = "done";
+    } else {
+      //Elemento de la checklist
+      $checklistCount = count((array) ($currentTask["checklist"] ?? []));
+
+      if ($checklistIndex < 0 || $checklistIndex >= $checklistCount) {
         throw new RuntimeException("Elemento de checklist no válido", 400);
       }
 
-      $field = "checklist." . $checklistIndex . ".done";
-    } else {
-      $field = "done";
+      $field = "checklist.$checklistIndex.done";
     }
 
     $tasks->updateOne(
@@ -266,6 +271,23 @@ class TaskService
       "read" => false,
       "createdAt" => new UTCDateTime()
     ]);
+
+    $this->updateProjectDate($currentProject["_id"]);
+  }
+  //Eliminar una tarea (solo el propietario) junto a sus notificaciones
+  public function deleteTask(string $userId, string $taskId): void
+  {
+    $tasks = Database::getCollection("tasks");
+    $notifications = Database::getCollection("notifications");
+
+    [$currentTask, $currentProject] = $this->getTaskAndProject($taskId);
+
+    if ((string) $currentProject["ownerId"] !== $userId) {
+      throw new RuntimeException("Solo el propietario puede eliminar tareas", 403);
+    }
+
+    $notifications->deleteMany(["taskId" => $currentTask["_id"]]);
+    $tasks->deleteOne(["_id" => $currentTask["_id"]]);
 
     $this->updateProjectDate($currentProject["_id"]);
   }

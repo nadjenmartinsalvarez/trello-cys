@@ -21,7 +21,7 @@ try {
     $_POST["projectId"] ?? "",
     $_POST["title"] ?? "",
     $_POST["description"] ?? "",
-    $_POST["checklist"] ?? ""
+    (array) ($_POST["checklist"] ?? [])
   );
 
   Http::json([

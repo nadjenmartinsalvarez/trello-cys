@@ -62,8 +62,11 @@ class ProjectManager {
   }
 
   renderProject(eachProject) {
+    const item = create("li");
+    item.className = "list-group-item d-flex align-items-center gap-2";
+
     const link = create("a");
-    link.className = "list-group-item list-group-item-action d-flex justify-content-between align-items-center gap-3";
+    link.className = "flex-grow-1 d-flex justify-content-between align-items-center gap-3";
     link.href = `project.html?id=${encodeURIComponent(eachProject.projectId)}`;
 
     const name = create("span");
@@ -86,7 +89,48 @@ class ProjectManager {
     info.append(date);
 
     link.append(name, info);
-    this.list.append(link);
+    item.append(link);
+
+    //Solo el propietario puede eliminar el proyecto
+    if (eachProject.projectIsOwner) {
+      const deleteButton = create("button");
+      deleteButton.type = "button";
+      deleteButton.className = "btn-subtle theme-danger btn-sm";
+
+      const icon = create("i");
+      icon.className = "bi bi-trash";
+      deleteButton.append(icon);
+
+      deleteButton.addEventListener("click", () => {
+        this.handleDelete(eachProject.projectId);
+      });
+      item.append(deleteButton);
+    }
+
+    this.list.append(item);
+  }
+
+  async handleDelete(projectId) {
+    const formData = new FormData();
+    formData.append("projectId", projectId);
+
+    try {
+      const response = await fetch("./api/deleteProject.php", {
+        method: "POST",
+        body: formData
+      });
+      const result = await response.json();
+
+      if (!response.ok) {
+        this.showMessage(result.message ?? "No se pudo eliminar el proyecto");
+        return;
+      }
+
+      this.loadProjects();
+    } catch (error) {
+      console.error(error);
+      this.showMessage("No se pudo contactar con el servidor");
+    }
   }
 
   async handleSubmit(event) {

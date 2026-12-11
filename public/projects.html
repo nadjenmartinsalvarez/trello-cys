@@ -11,6 +11,10 @@
       integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ"
       crossorigin="anonymous"
     />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css"
+      rel="stylesheet"
+    />
     <script
       type="module"
       src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js"
@@ -32,8 +36,6 @@
           type="button"
           data-bs-toggle="drawer"
           data-bs-target="#navbarNav"
-          aria-controls="navbarNav"
-          aria-label="Abrir menú de navegación"
         >
           <span class="navbar-toggler-icon"></span>
         </button>
@@ -41,7 +43,6 @@
         <dialog
           class="drawer drawer-end"
           id="navbarNav"
-          aria-labelledby="navbarNavLabel"
         >
           <div class="drawer-header">
             <h5 class="drawer-title" id="navbarNavLabel">Menú</h5>
@@ -49,7 +50,6 @@
               type="button"
               class="btn-close"
               data-bs-dismiss="drawer"
-              aria-label="Cerrar"
             ></button>
           </div>
 
@@ -61,7 +61,7 @@
                 >
               </li>
               <li class="logged d-none nav-item">
-                <a class="nav-link active" aria-current="page" href="projects.html">Proyectos</a>
+                <a class="nav-link active" href="projects.html">Proyectos</a>
               </li>
             </ul>
 
@@ -71,11 +71,8 @@
                 class="logged d-none btn btn-secondary"
                 data-bs-toggle="drawer"
                 data-bs-target="#notifications-drawer"
-                aria-label="Notificaciones"
               >
-                <svg class="bi" height="16" width="16">
-                  <use href="./images/bell.svg"></use>
-                </svg>
+                <i class="bi bi-bell"></i>
                 <span id="notifications-count" class="d-none badge theme-danger">0</span>
               </button>
 
@@ -84,11 +81,8 @@
                 class="unlogged btn btn-secondary btn-icon"
                 data-bs-toggle="dialog"
                 data-bs-target="#auth-dialog"
-                aria-label="Iniciar sesión"
               >
-                <svg class="bi" height="16" width="16">
-                  <use href="./images/person.svg"></use>
-                </svg>
+                <i class="bi bi-person"></i>
               </button>
 
               <button
@@ -97,9 +91,7 @@
                 data-bs-toggle="dialog"
                 data-bs-target="#account-dialog"
               >
-                <svg class="bi" height="16" width="16">
-                  <use href="./images/person.svg"></use>
-                </svg>
+                <i class="bi bi-person"></i>
                 <span id="account-name">Cuenta</span>
               </button>
             </div>
@@ -127,7 +119,6 @@
       <div
         id="projects-message"
         class="d-none alert theme-danger"
-        role="alert"
       ></div>
 
       <ul id="projects-list" class="list-group"></ul>
@@ -139,15 +130,9 @@
       </div>
     </footer>
 
-    <div
-      id="toast-container"
-      class="toast-container position-fixed bottom-0 end-0 p-3"
-    ></div>
-
     <dialog
       class="drawer drawer-end"
       id="notifications-drawer"
-      aria-labelledby="notifications-drawer-title"
     >
       <div class="drawer-header">
         <h5 class="drawer-title" id="notifications-drawer-title">Notificaciones</h5>
@@ -155,7 +140,6 @@
           type="button"
           class="btn-close"
           data-bs-dismiss="drawer"
-          aria-label="Cerrar"
         ></button>
       </div>
 
@@ -164,7 +148,7 @@
       </div>
     </dialog>
 
-    <dialog id="auth-dialog" class="dialog" aria-labelledby="auth-dialog-title">
+    <dialog id="auth-dialog" class="dialog">
       <div class="dialog-header">
         <h2 class="dialog-title" id="auth-dialog-title">
           Crea tu cuenta o inicia sesión
@@ -173,7 +157,6 @@
           type="button"
           class="btn-close"
           data-bs-dismiss="dialog"
-          aria-label="Cerrar"
         ></button>
       </div>
 
@@ -212,7 +195,6 @@
           <div
             id="auth-message"
             class="d-none alert theme-danger mb-0"
-            role="alert"
           ></div>
         </div>
 
@@ -232,7 +214,6 @@
     <dialog
       id="account-dialog"
       class="dialog"
-      aria-labelledby="account-dialog-title"
     >
       <div class="dialog-header">
         <h2 class="dialog-title" id="account-dialog-title">Gestionar cuenta</h2>
@@ -240,7 +221,6 @@
           type="button"
           class="btn-close"
           data-bs-dismiss="dialog"
-          aria-label="Cerrar"
         ></button>
       </div>
 
@@ -262,14 +242,13 @@
       </div>
     </dialog>
 
-    <dialog id="project-dialog" class="dialog" aria-labelledby="project-dialog-title">
+    <dialog id="project-dialog" class="dialog">
       <div class="dialog-header">
         <h2 class="dialog-title" id="project-dialog-title">Nuevo proyecto</h2>
         <button
           type="button"
           class="btn-close"
           data-bs-dismiss="dialog"
-          aria-label="Cerrar"
         ></button>
       </div>
 
@@ -289,7 +268,6 @@
           <div
             id="project-message"
             class="d-none alert theme-danger mb-0"
-            role="alert"
           ></div>
         </div>
 

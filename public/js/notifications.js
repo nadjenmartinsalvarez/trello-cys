@@ -1,15 +1,12 @@
 import { select, create } from "./reusable.js";
 import { onSessionChange } from "./session.js";
-import { Toast } from "https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js";
 
 class NotificationManager {
-  constructor(drawer, list, counter, toastContainer) {
+  constructor(drawer, list, counter) {
     this.drawer = drawer;
     this.list = list;
     this.counter = counter;
-    this.toastContainer = toastContainer;
     this.notificationsArray = [];
-    this.knownIds = new Set();
     this.intervalId = null;
 
     //Al abrir el drawer se marcan todas como leídas
@@ -38,7 +35,6 @@ class NotificationManager {
     clearInterval(this.intervalId);
     this.intervalId = null;
     this.notificationsArray = [];
-    this.knownIds.clear();
     this.renderList();
     this.renderCounter();
   }
@@ -55,14 +51,6 @@ class NotificationManager {
       this.notificationsArray = result;
       this.renderList();
       this.renderCounter();
-
-      //Solo sale toast de las que no se han leído y no se han enseñado ya
-      result.forEach((eachNotification) => {
-        if (!eachNotification.notificationRead && !this.knownIds.has(eachNotification.notificationId)) {
-          this.showToast(eachNotification);
-        }
-        this.knownIds.add(eachNotification.notificationId);
-      });
     } catch (error) {
       console.error("Error cargando notificaciones:", error);
     }
@@ -126,42 +114,6 @@ class NotificationManager {
     this.counter.textContent = unreadCount;
     this.counter.classList.toggle("d-none", unreadCount === 0);
   }
-
-  showToast(eachNotification) {
-    const toast = create("div");
-    toast.className = "toast theme-primary";
-    toast.setAttribute("role", "alert");
-    toast.setAttribute("aria-live", "assertive");
-    toast.setAttribute("aria-atomic", "true");
-
-    const header = create("div");
-    header.className = "toast-header";
-
-    const title = create("strong");
-    title.className = "me-auto";
-    title.textContent = "Nueva invitación";
-
-    const closeButton = create("button");
-    closeButton.type = "button";
-    closeButton.className = "btn-close";
-    closeButton.setAttribute("data-bs-dismiss", "toast");
-    closeButton.setAttribute("aria-label", "Cerrar");
-
-    const body = create("div");
-    body.className = "toast-body";
-    body.textContent = eachNotification.notificationText;
-
-    header.append(title, closeButton);
-    toast.append(header, body);
-    this.toastContainer.append(toast);
-
-    //Cuando se oculta se quita del DOM para no acumular toasts
-    toast.addEventListener("hidden.bs.toast", () => {
-      toast.remove();
-    });
-
-    Toast.getOrCreateInstance(toast).show();
-  }
 }
 
 const notificationsDrawer = select("#notifications-drawer");
@@ -169,7 +121,6 @@ if (notificationsDrawer) {
   new NotificationManager(
     notificationsDrawer,
     select("#notifications-list"),
-    select("#notifications-count"),
-    select("#toast-container")
+    select("#notifications-count")
   );
 }

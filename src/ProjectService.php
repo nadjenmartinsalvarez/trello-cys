@@ -87,4 +87,29 @@ class ProjectService
       "projectId" => (string) $result->getInsertedId()
     ];
   }
+  //Eliminar un proyecto (solo el propietario) junto a sus tareas y notificaciones
+  public function deleteProject(string $userId, string $projectId): void
+  {
+    $projects = Database::getCollection("projects");
+    $tasks = Database::getCollection("tasks");
+    $notifications = Database::getCollection("notifications");
+
+    $currentProject = $projects->findOne(
+      [
+        "_id" => Database::getObjectId($projectId)
+      ]
+    );
+
+    if (!$currentProject) {
+      throw new RuntimeException("Proyecto no encontrado o sin acceso", 404);
+    }
+
+    if ((string) $currentProject["ownerId"] !== $userId) {
+      throw new RuntimeException("Solo el propietario puede eliminar el proyecto", 403);
+    }
+
+    $notifications->deleteMany(["projectId" => $currentProject["_id"]]);
+    $tasks->deleteMany(["projectId" => $currentProject["_id"]]);
+    $projects->deleteOne(["_id" => $currentProject["_id"]]);
+  }
 }
